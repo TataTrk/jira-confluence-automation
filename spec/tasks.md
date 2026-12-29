@@ -2,14 +2,14 @@
 
 ## Phase 1: Backend Setup
 
-- [ ] Create the Express backend package and source layout.
-- [ ] Add environment variable loading and `.env.example`.
-- [ ] Add PostgreSQL connection configuration and health checks.
-- [ ] Add idempotent migrations for project mappings and automation runs.
-- [ ] Add shared validation and structured JSON error middleware.
-- [ ] Add `GET /api/health`.
-- [ ] Add `GET /api/config/status`.
-- [ ] Add backend tests for health, database startup, and validation.
+- [x] Create the Express backend package and source layout.
+- [x] Add environment variable loading and `.env.example`.
+- [x] Add PostgreSQL connection configuration and health checks.
+- [x] Add idempotent migrations for project mappings and automation runs.
+- [x] Add shared validation and structured JSON error middleware.
+- [x] Add `GET /api/health`.
+- [x] Add `GET /api/config/status`.
+- [x] Add backend tests for health, database startup, and validation.
 
 Acceptance criteria:
 
