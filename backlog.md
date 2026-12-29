@@ -102,7 +102,7 @@ Task labels: **MCP** marks Jira data retrieval that can use the existing Atlassi
 - [ ] Add tests proving user-entered text is escaped and Jira secrets are never returned or logged. — custom skill
 - [ ] Add tests for the existing Jira sprint summary and manual Refresh behavior. — custom skill
 - [ ] Add regression tests for all existing calculator operations and edge cases. — custom skill — Approach 3
-- [ ] Run the complete `python -m unittest` suite and resolve failures. — custom skill — Approach 3
+- [ ] Run the complete `python -m unittest` suite and resolve failures. — custom skill — Approach 3 — Task definition: files: all `test*.py` and application Python files discovered by unittest; check: execute `python -m unittest` and resolve every failure without changing unrelated behavior; output: pass/fail summary listing total tests, failures, and errors, with a short resolved-failure summary in Markdown.
 - [ ] Perform a local smoke test at `http://127.0.0.1:8000`, including a restart and database-persistence check. — custom skill
 - [ ] Verify that the server never listens on a non-loopback address. — custom skill
 - [ ] Verify the final dashboard on a typical desktop viewport and a narrow mobile viewport. — custom skill
