@@ -14,7 +14,7 @@ Task labels: **MCP** marks Jira data retrieval that can use the existing Atlassi
 
 - [x] Confirm the project root is `work/module03-task`. — custom skill
 - [x] Preserve the existing Python standard-library runtime and virtual environment. — custom skill
-- [ ] Add an application-data path outside source control and document its default location. — GitHub issue #2 — custom skill
+- [ ] Add an application-data path outside source control and document its default location. — GitHub issues #1, #2 — custom skill
 - [ ] Add SQLite database and journal/sidecar patterns to `.gitignore`. — GitHub issues #12, #14 — custom skill
 - [ ] Create a database module for the application-data path, schema initialization, and connection handling. — GitHub issues #11, #15 — custom skill
 - [ ] Define the single-project, outcome, outcome-update, risk, and team-pulse schemas with required indexes. — GitHub issues #10, #13 — custom skill
