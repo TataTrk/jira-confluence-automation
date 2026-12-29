@@ -8,9 +8,9 @@
 
 ## Technology Stack
 
-- **Frontend:** React 18 with Vite
-- **Backend:** Node.js with Express
-- **Database:** PostgreSQL
+- **Frontend:** React 18.3.1, React Router 7.18.8, Vite 6.4.6
+- **Backend:** Node.js 20.20.2 (container), Express 4.22.3, node-postgres 8.23.1
+- **Database:** PostgreSQL 16.16 (Docker `postgres:16.16-alpine`)
 - **Containerization:** Docker and Docker Compose
 - **Source control:** Git
 
@@ -42,18 +42,18 @@
 ```text
 frontend/
   src/
-    components/
     pages/
-    services/
+    api.js
+    shell.jsx
     styles/
-  public/
 backend/
+  migrations/
   src/
-    config/
-    middleware/
-    routes/
-    services/
-    db/
+    app.js
+    db.js
+    integrations.js
+    jira.js
+    server.js
   test/
 docker-compose.yml
 .env.example

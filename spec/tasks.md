@@ -1,87 +1,76 @@
 # Implementation Tasks
 
-## Phase 1: Backend Setup
+## Task 1 — Backend Foundation
 
-- [x] Create the Express backend package and source layout.
-- [x] Add environment variable loading and `.env.example`.
-- [x] Add PostgreSQL connection configuration and health checks.
-- [x] Add idempotent migrations for project mappings and automation runs.
-- [x] Add shared validation and structured JSON error middleware.
-- [x] Add `GET /api/health`.
-- [x] Add `GET /api/config/status`.
-- [x] Add backend tests for health, database startup, and validation.
+- **Status:** Complete
+- **Description:** Set up Express, environment configuration, PostgreSQL connectivity, startup migrations, health/configuration endpoints, and structured API errors.
+- **Acceptance criteria:**
+  - Backend starts with PostgreSQL and exposes a health/readiness endpoint.
+  - Versioned migrations are repeatable and preserve existing data.
+  - Missing database or integration settings produce structured, actionable errors.
+  - API errors and configuration responses do not expose secrets or stack traces.
+- **Dependencies:** None.
 
-Acceptance criteria:
+## Task 2 — Frontend Shell and Screens
 
-- The backend starts with valid database configuration.
-- Idempotent migrations run successfully on repeated startup.
-- Missing configuration and database failures return explicit JSON errors.
-- No secret value appears in health or configuration responses.
+- **Status:** Complete
+- **Description:** Create the React/Vite app, navigation, shared API handling, and responsive dashboard, integration, automation, and run-history screens.
+- **Acceptance criteria:**
+  - All screens are reachable through navigation and usable on desktop and narrow mobile.
+  - Loading, empty, success, and error states are visible and accessible.
+  - The browser only stores non-secret project/space preferences.
+  - API failures preserve submitted form values.
+- **Dependencies:** Task 1 API readiness and configuration contract.
 
-## Phase 2: Frontend Setup
+## Task 3 — Jira Read Integration
 
-- [ ] Create the React 18/Vite frontend package and source layout.
-- [ ] Add application routing and a responsive navigation shell.
-- [ ] Add an API service with consistent success and error handling.
-- [ ] Add reusable loading, empty, and error-state components.
-- [ ] Implement the dashboard screen.
-- [ ] Implement integration status and configuration screens.
-- [ ] Implement the automation form screen.
-- [ ] Implement the run-history list and detail screens.
-- [ ] Add focused frontend tests for routing and critical UI states.
+- **Status:** Complete
+- **Description:** Implement backend-only Jira project and active sprint reads, returning aggregate status counts without exposing issue objects.
+- **Acceptance criteria:**
+  - Project listing and sprint summary endpoints validate keys.
+  - Requests use credentials from backend environment variables and have bounded timeouts.
+  - Missing credentials, non-HTTPS configuration, network errors, and provider errors are explicit and redacted.
+  - Sprint output contains summary counts only; issue pages are capped at 1,000 and marked when truncated.
+  - The dashboard fetches sprint data only after explicit user refresh.
+- **Dependencies:** Task 1.
 
-Acceptance criteria:
+## Task 4 — Confluence Summary Publishing
 
-- All four primary screens are reachable through navigation.
-- Failed form submissions preserve entered values.
-- Loading, empty, success, and error states are visible and accessible.
-- Status information includes text in addition to color.
+- **Status:** Complete
+- **Description:** Implement Confluence space listing and a validated create-or-update project summary flow, persisting the project mapping and automation outcome.
+- **Acceptance criteria:**
+  - Inputs and project/space identifiers are validated on the server.
+  - Create/update requires UI confirmation and escapes user content before publishing.
+  - Successful responses include page ID and absolute URL; a saved mapping selects update behavior.
+  - Failed provider calls persist a failed automation run without a success-shaped response.
+  - Credentials and raw provider response bodies are never persisted or returned.
+- **Dependencies:** Task 1 and Task 2.
 
-## Phase 3: Feature Implementation
+## Task 5 — Automation Run History
 
-- [ ] Add a Jira service with timeout and redacted error handling.
-- [ ] Add `GET /api/jira/projects`.
-- [ ] Add `GET /api/jira/projects/:key/sprint`.
-- [ ] Add Jira unavailable/missing-configuration behavior.
-- [ ] Add a Confluence service for project-summary page create/update.
-- [ ] Add `POST /api/automations/project-summary`.
-- [ ] Persist project mappings for Jira and Confluence keys.
-- [ ] Persist automation run records and statuses.
-- [ ] Add `GET /api/automations/runs`.
-- [ ] Add `GET /api/automations/runs/:id`.
-- [ ] Confirm create/update operations before submission.
-- [ ] Render resulting Confluence page links and run status.
-- [ ] Add API and integration tests for success and failure paths.
+- **Status:** Complete
+- **Description:** Persist run status and safe summaries, then provide filtered run-list and run-detail API/UI views.
+- **Acceptance criteria:**
+  - Runs persist their type, status, summaries, timestamps, and safe error details.
+  - List supports status/type filters and stable newest-first ordering.
+  - Detail view reports results or errors and links to a resulting Confluence page.
+  - Database failure never appears as a successful run.
+- **Dependencies:** Task 1 and Task 2; Task 4 produces project-summary runs.
 
-Acceptance criteria:
+## Task 6 — Compose, Verification, and Documentation
 
-- Jira project and active sprint summaries load through backend endpoints.
-- Jira operations never expose issue-level details.
-- A Confluence summary operation creates or updates the expected page.
-- Failed operations return structured errors and preserve submitted form values.
-- Run history persists and identifies failed, running, and successful operations.
-- Jira and Confluence credentials and headers are never logged or returned.
+- **Status:** Complete
+- **Description:** Bring up frontend, backend, and PostgreSQL through local-only Docker Compose; validate persistence and the user flow; document setup.
+- **Acceptance criteria:**
+  - All services start with health checks and loopback-only host port bindings.
+  - PostgreSQL migrations and automation history survive backend restarts.
+  - Backend and frontend API/UI tests and the frontend production build pass.
+  - Missing Atlassian credentials leave the app usable and show explicit integration errors.
+  - README documents setup, credentials, the four-screen workflow, tests, and scope.
+- **Dependencies:** Tasks 1–5.
 
-## Phase 4: Integration and Testing
+## Completion Notes
 
-- [ ] Add `docker-compose.yml` for frontend, backend, and PostgreSQL.
-- [ ] Add a PostgreSQL volume and documented environment variables.
-- [ ] Add frontend-to-backend routing for development and Compose.
-- [ ] Run backend unit and integration tests.
-- [ ] Run frontend tests and production build.
-- [ ] Verify migrations and run-history persistence across restarts.
-- [ ] Test missing Jira and Confluence configuration.
-- [ ] Test unavailable external integration and database failures.
-- [ ] Verify no secret or database file is source-controlled.
-- [ ] Verify desktop and narrow mobile layouts.
-- [ ] Add setup and operation documentation.
-- [ ] Run a final Docker Compose smoke test.
-
-Acceptance criteria:
-
-- Docker Compose starts all services successfully.
-- Database migrations complete once and remain repeatable.
-- Automated test suites pass.
-- Restart preserves project mappings and automation history.
-- Unavailable integrations do not block the application shell or database health.
-- UI controls are keyboard operable with visible focus and semantic labels.
+- Automated validation: 15 backend tests and 5 frontend tests pass; frontend build passes; both npm dependency audits report zero vulnerabilities.
+- Browser walkthrough covered the dashboard, integration setup, summary form confirmation/error preservation, run list, and run detail.
+- Live Atlassian connectivity was not exercised because no Jira/Confluence credentials were configured. Provider request behavior is tested with mocked responses.

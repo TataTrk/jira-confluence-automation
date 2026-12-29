@@ -1,6 +1,11 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const { Pool } = pg;
+const initialMigration = fileURLToPath(
+  new URL("../migrations/001_initial_schema.sql", import.meta.url),
+);
 
 export function createPool(databaseUrl = process.env.DATABASE_URL) {
   if (!databaseUrl) {
@@ -9,38 +14,41 @@ export function createPool(databaseUrl = process.env.DATABASE_URL) {
 
   return new Pool({
     connectionString: databaseUrl,
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 30000,
   });
 }
 
 export async function initializeDatabase(pool) {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS project_mappings (
-      id SERIAL PRIMARY KEY,
-      jira_project_key VARCHAR(255) NOT NULL,
-      confluence_space_key VARCHAR(255) NOT NULL,
-      project_name VARCHAR(255) NOT NULL,
-      confluence_page_id VARCHAR(255),
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      UNIQUE (jira_project_key, confluence_space_key)
+  const migrationSql = await readFile(initialMigration, "utf8");
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        version VARCHAR(255) PRIMARY KEY,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    const existing = await client.query(
+      "SELECT version FROM schema_migrations WHERE version = $1",
+      ["001_initial_schema"],
     );
 
-    CREATE TABLE IF NOT EXISTS automation_runs (
-      id SERIAL PRIMARY KEY,
-      automation_type VARCHAR(255) NOT NULL,
-      status VARCHAR(32) NOT NULL,
-      input_summary JSONB,
-      result_summary JSONB,
-      error_code VARCHAR(255),
-      error_message TEXT,
-      started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      finished_at TIMESTAMPTZ,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
+    if (existing.rowCount === 0) {
+      await client.query(migrationSql);
+      await client.query(
+        "INSERT INTO schema_migrations (version) VALUES ($1)",
+        ["001_initial_schema"],
+      );
+    }
 
-    CREATE INDEX IF NOT EXISTS automation_runs_status_idx
-      ON automation_runs(status);
-    CREATE INDEX IF NOT EXISTS automation_runs_created_at_idx
-      ON automation_runs(created_at DESC);
-  `);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }

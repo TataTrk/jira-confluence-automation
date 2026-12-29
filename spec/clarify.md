@@ -24,6 +24,8 @@ Jira reads are summary-only. The prototype will not render or persist issue-leve
 
 All browser requests use same-origin HTTP JSON endpoints. Responses use structured success/error shapes and appropriate status codes. Unsupported routes and methods return explicit errors.
 
+The prototype uses Jira REST API v3 and Jira Agile REST API for project/sprint data, and Confluence REST API v1 storage representation for page content. Integrations use a 10-second request timeout and require HTTPS except for localhost testing. Browser development keys are non-secret local-storage preferences; API tokens remain backend environment variables.
+
 ### Automation persistence
 
 The database stores project mappings and automation run history. It does not store Jira or Confluence credentials or raw authorization headers.
@@ -37,6 +39,8 @@ The initial prototype uses PostgreSQL data in a Docker volume. It does not imple
 ### UI scope
 
 The first prototype includes dashboard, integration status, automation, and run-history screens. It does not include a public portal, account administration, advanced scheduling, bulk workflows, or real-time push updates.
+
+Compose publishes only loopback-bound host ports. Containers listen on their internal interfaces as required for service-to-service communication.
 
 ## Marked Out of Scope
 

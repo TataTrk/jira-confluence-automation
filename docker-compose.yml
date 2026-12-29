@@ -1,16 +1,16 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine
     environment:
-      POSTGRES_DB: jira_confluence
-      POSTGRES_USER: jira_user
-      POSTGRES_PASSWORD: jira_password
+      POSTGRES_DB: ${POSTGRES_DB:-jira_confluence}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jira_user -d jira_confluence"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,7 +20,7 @@ services:
       context: ./backend
     environment:
       PORT: 3000
-      DATABASE_URL: postgresql://jira_user:jira_password@postgres:5432/jira_confluence
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jira_confluence}
       JIRA_BASE_URL: ${JIRA_BASE_URL:-}
       JIRA_ACCOUNT_EMAIL: ${JIRA_ACCOUNT_EMAIL:-}
       JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
@@ -28,9 +28,29 @@ services:
       CONFLUENCE_ACCOUNT_EMAIL: ${CONFLUENCE_ACCOUNT_EMAIL:-}
       CONFLUENCE_API_TOKEN: ${CONFLUENCE_API_TOKEN:-}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 10
     depends_on:
       postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      API_PROXY_TARGET: http://backend:3000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
         condition: service_healthy
 
 volumes:

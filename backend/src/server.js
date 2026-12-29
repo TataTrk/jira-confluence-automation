@@ -9,8 +9,8 @@ const port = Number(process.env.PORT || 3000);
 if (pool) {
   try {
     await initializeDatabase(pool);
-  } catch (error) {
-    console.error("Database initialization failed:", error.message);
+  } catch {
+    console.error("Database initialization failed; check PostgreSQL availability and configuration.");
   }
 }
 
