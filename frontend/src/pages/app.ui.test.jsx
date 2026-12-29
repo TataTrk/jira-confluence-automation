@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AutomationPage } from "./automation.jsx";
 import { DashboardPage } from "./dashboard.jsx";
 import { appRoutes } from "../routes.jsx";
@@ -21,6 +21,16 @@ function jsonResponse(body, status = 200) {
     json: async () => body,
   };
 }
+
+beforeEach(() => {
+  const values = new Map();
+  vi.stubGlobal("localStorage", {
+    clear: () => values.clear(),
+    getItem: (key) => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key),
+  });
+});
 
 describe("dashboard UI", () => {
   it("shows empty activity and does not fetch Jira data until manual refresh", async () => {
@@ -88,5 +98,23 @@ describe("project summary form", () => {
     expect(screen.getByLabelText("Confluence space key")).toHaveValue("SPACE");
     expect(screen.getByLabelText("Page title")).toHaveValue("Weekly summary");
     expect(screen.getByLabelText(/Summary/)).toHaveValue("Project is on track.");
+  });
+
+  it("does not submit when the confirmation is cancelled", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<MemoryRouter><AutomationPage /></MemoryRouter>);
+
+    await user.type(screen.getByLabelText("Jira project key"), "TEAM");
+    await user.type(screen.getByLabelText("Confluence space key"), "SPACE");
+    await user.type(screen.getByLabelText("Page title"), "Cancelled summary");
+    await user.type(screen.getByLabelText(/Summary/), "This must not be submitted.");
+    await user.click(screen.getByRole("button", { name: "Publish to Confluence" }));
+
+    expect(window.confirm).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Page title")).toHaveValue("Cancelled summary");
   });
 });
